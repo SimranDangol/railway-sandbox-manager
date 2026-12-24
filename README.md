@@ -2,8 +2,6 @@
 
 A small web app for creating and managing ephemeral Railway Sandboxes. Use the dashboard to start a sandbox, watch its status, run a command inside it, and destroy it when you are done.
 
-This project was built for a take-home exercise that asks for both a UI and an app deployed on Railway.
-
 ## What you can do
 
 - Create a sandbox with Railway's default image or choose an image such as `python:3.12-slim`.
