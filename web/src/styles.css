@@ -1,0 +1,112 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #0b0d10;
+  color: #e6e8eb;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+header h1 { margin: 0 0 4px; font-size: 22px; }
+header p { margin: 0 0 24px; color: #9aa3ad; font-size: 14px; }
+
+.create-row, .exec-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.exec-row { margin: 10px 0 0; }
+
+@media (max-width: 560px) {
+  main { padding: 20px 12px 48px; }
+  .create-row, .exec-row { flex-direction: column; }
+  .create-row button, .exec-row button { width: 100%; }
+  .card-head { flex-wrap: wrap; }
+  .card-head button { margin-left: 0; }
+  header h1 { font-size: 19px; }
+}
+
+input {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #2a2f36;
+  background: #14171c;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #7c5cff;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.danger { background: #3a2a2e; color: #ff9d9d; }
+
+.grid { display: grid; gap: 12px; }
+
+.card {
+  border: 1px solid #23282f;
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #12151a;
+}
+
+.card-head { display: flex; align-items: center; gap: 10px; }
+.sandbox-id { color: #9ecbff; }
+.card-head button { margin-left: auto; padding: 5px 10px; font-size: 13px; }
+
+.card-meta { margin-top: 6px; font-size: 13px; color: #9aa3ad; }
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.badge.ok { background: #12351f; color: #6fd99a; }
+.badge.warn { background: #3a2f10; color: #e8c46a; }
+.badge.bad { background: #3a1717; color: #ff9d9d; }
+.badge.info { background: #16233a; color: #8fb8ff; }
+
+.output {
+  margin: 10px 0 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: #0d1014;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 220px;
+  overflow: auto;
+}
+.ok-text { color: #b9e6c9; }
+.bad-text { color: #ffb3b3; }
+
+.error {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #3a1717;
+  color: #ffb3b3;
+  font-size: 13px;
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+}
+
+.muted { color: #9aa3ad; font-size: 14px; }
