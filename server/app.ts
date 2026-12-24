@@ -4,6 +4,7 @@ import { rateLimit } from "express-rate-limit";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasCredentials } from "./config.ts";
+import { accessTokenConfigured, requireAccessToken } from "./middleware/accessAuth.ts";
 import { errorHandler } from "./middleware/errorHandler.ts";
 import { requestLogger } from "./middleware/requestLogger.ts";
 import { sandboxesRouter } from "./routes/sandboxes.ts";
@@ -24,6 +25,10 @@ export function createApp() {
   });
   app.use("/api", apiLimiter);
 
+  app.get("/api/auth/status", (_req, res) => {
+    res.json({ configured: accessTokenConfigured() });
+  });
+
   app.get("/api/health", async (_req, res) => {
     const upstream = hasCredentials ? await railway.ping() : { ok: false };
     const healthy = hasCredentials && upstream.ok;
@@ -35,6 +40,7 @@ export function createApp() {
     });
   });
 
+  app.use("/api", requireAccessToken);
   app.use("/api/sandboxes", sandboxesRouter);
 
   // JSON 404 for unknown API routes before falling through to static files.

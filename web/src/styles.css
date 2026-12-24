@@ -19,6 +19,10 @@ main {
 
 header h1 { margin: 0 0 4px; font-size: 22px; }
 header p { margin: 0 0 24px; color: #9aa3ad; font-size: 14px; }
+.app-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.access-form { display: grid; gap: 10px; max-width: 400px; }
+.access-form label { color: #9aa3ad; font-size: 14px; }
+.access-form button { justify-self: start; }
 
 .create-row, .exec-row {
   display: flex;
@@ -57,6 +61,7 @@ button {
 }
 button:disabled { opacity: 0.5; cursor: default; }
 button.danger { background: #3a2a2e; color: #ff9d9d; }
+button.secondary { background: #23282f; }
 
 .grid { display: grid; gap: 12px; }
 

@@ -44,6 +44,10 @@ export interface HealthResponse {
   configured: boolean;
 }
 
+export interface AccessStatusResponse {
+  configured: boolean;
+}
+
 export interface ErrorResponse {
   error: string;
 }
