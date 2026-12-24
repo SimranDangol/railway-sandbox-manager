@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install server deps
+        run: npm ci
+
+      - name: Install web deps
+        run: npm --prefix web ci
+
+      - name: Typecheck server
+        run: npm run typecheck
+
+      - name: Typecheck web
+        run: npm --prefix web run typecheck
+
+      - name: Test server
+        run: npm test
+
+      - name: Test web
+        run: npm --prefix web test
+
+      - name: Build web
+        run: npm --prefix web run build
