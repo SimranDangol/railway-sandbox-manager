@@ -15,6 +15,16 @@ New sandboxes are set to destroy after five minutes idle by default. You can cha
 
 The browser UI is built with React and Vite. It calls a small Express API, which uses Railway's official TypeScript SDK to communicate with Railway's GraphQL API. The Railway credential stays on the server; it is never sent to the browser.
 
+```text
+Browser UI (React/Vite)
+        | /api requests + access token
+        v
+Express API (Railway token stays server-side)
+        | Railway SDK / GraphQL
+        v
+Railway Sandboxes
+```
+
 ## Run it locally
 
 You need Node.js 22.18 or newer and npm.
