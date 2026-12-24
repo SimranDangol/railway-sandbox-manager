@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ExecResult, type SandboxDTO } from "./api";
+import { ApiError, api, type ExecResult, type SandboxDTO } from "./api";
 import { statusTone } from "./status";
 
 const POLL_MS = 3000;
@@ -67,12 +67,23 @@ export function SandboxCard({ sandbox }: { sandbox: SandboxDTO }) {
 export function Dashboard() {
   const queryClient = useQueryClient();
   const [image, setImage] = useState("");
+  const [accessTokenInput, setAccessTokenInput] = useState("");
+  const [accessError, setAccessError] = useState("");
+  const [authPending, setAuthPending] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  const authStatus = useQuery({
+    queryKey: ["auth-status"],
+    queryFn: api.authStatus,
+    retry: false,
+  });
 
   const sandboxes = useQuery({
     queryKey: ["sandboxes"],
     queryFn: api.list,
     refetchInterval: POLL_MS,
     retry: 1,
+    enabled: authenticated,
   });
 
   const create = useMutation({
@@ -80,13 +91,124 @@ export function Dashboard() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["sandboxes"] }),
   });
 
+  useEffect(() => {
+    if (sandboxes.error instanceof ApiError && sandboxes.error.status === 401) {
+      api.clearAccessToken();
+      queryClient.removeQueries({ queryKey: ["sandboxes"] });
+      setAuthenticated(false);
+      setAccessError("That access token was rejected. Try again.");
+    }
+  }, [queryClient, sandboxes.error]);
+
+  const login = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const token = accessTokenInput;
+    setAccessTokenInput("");
+    setAccessError("");
+    setAuthPending(true);
+    api.setAccessToken(token);
+    try {
+      const data = await api.list();
+      queryClient.setQueryData(["sandboxes"], data);
+      setAuthenticated(true);
+    } catch (error) {
+      api.clearAccessToken();
+      setAccessError(error instanceof Error ? error.message : "Could not verify access.");
+    } finally {
+      setAuthPending(false);
+    }
+  };
+
+  const logout = () => {
+    api.clearAccessToken();
+    queryClient.removeQueries({ queryKey: ["sandboxes"] });
+    setAuthenticated(false);
+    setAccessError("");
+  };
+
   const error = sandboxes.error ?? create.error;
+
+  if (authStatus.isLoading) {
+    return (
+      <main>
+        <header>
+          <h1>Sandbox Manager</h1>
+        </header>
+        <p className="muted">Checking access configuration…</p>
+      </main>
+    );
+  }
+
+  if (authStatus.error) {
+    return (
+      <main>
+        <header>
+          <h1>Sandbox Manager</h1>
+        </header>
+        <div className="error">{String(authStatus.error)}</div>
+      </main>
+    );
+  }
+
+  if (!authStatus.data) {
+    return (
+      <main>
+        <header>
+          <h1>Sandbox Manager</h1>
+        </header>
+        <div className="error">Could not determine whether access is configured.</div>
+      </main>
+    );
+  }
+
+  if (!authStatus.data.configured) {
+    return (
+      <main>
+        <header>
+          <h1>Sandbox Manager</h1>
+        </header>
+        <div className="error">
+          Access is not configured. Set <code>SANDBOX_MANAGER_ACCESS_TOKEN</code> to at least 32
+          random bytes in the service variables, then redeploy.
+        </div>
+      </main>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <main>
+        <header>
+          <h1>Sandbox Manager</h1>
+          <p>Enter the service access token to continue.</p>
+        </header>
+        <form className="access-form" onSubmit={(event) => void login(event)}>
+          <label htmlFor="access-token">Access token</label>
+          <input
+            id="access-token"
+            type="password"
+            autoComplete="off"
+            value={accessTokenInput}
+            onChange={(event) => setAccessTokenInput(event.target.value)}
+            required
+          />
+          <button type="submit" disabled={authPending}>
+            {authPending ? "checking…" : "unlock"}
+          </button>
+        </form>
+        {accessError && <div className="error">{accessError}</div>}
+      </main>
+    );
+  }
 
   return (
     <main>
-      <header>
-        <h1>Sandbox Manager</h1>
-        <p>Spin up ephemeral Railway containers, watch them transition, run commands, destroy them.</p>
+      <header className="app-header">
+        <div>
+          <h1>Sandbox Manager</h1>
+          <p>Spin up ephemeral Railway containers, watch them transition, run commands, destroy them.</p>
+        </div>
+        <button className="secondary" onClick={logout}>lock</button>
       </header>
 
       <form
